@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>SupportBot Demo</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="top">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">◎</div>
+          <div>
+            <h1>SupportBot</h1>
+            <p class="sub">Context-aware customer support chatbot (demo)</p>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button id="btnDemo1" class="btn btn-ghost" type="button">Demo: Lost package</button>
+          <button id="btnDemo2" class="btn btn-ghost" type="button">Demo: Refund request</button>
+          <button id="btnTheme" class="btn btn-ghost" type="button" aria-label="Toggle theme">Theme</button>
+          <span id="demoStatus" class="demo-status" aria-live="polite"></span>
+          <button id="btnClear" class="btn btn-danger" type="button">Clear</button>
+        </div>
+      </header>
+
+      <section class="grid">
+        <section class="panel chat-panel" aria-label="Chat">
+          <div id="chat" class="chat" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+          <form id="form" class="composer" autocomplete="off">
+            <label class="sr-only" for="input">Message</label>
+            <input
+              id="input"
+              name="input"
+              type="text"
+              placeholder="What happened? (Order ID helps a lot—e.g., “#104857 delivered but missing”)"
+              maxlength="500"
+            />
+            <button class="btn btn-primary" type="submit">Send</button>
+          </form>
+        </section>
+
+        <aside class="panel side-notes-panel" aria-label="Design notes">
+          <h2>Conversation Flow</h2>
+          <ol class="steps">
+            <li><b>Figure out what you need</b>: the bot looks for a few common signals (refund, delivery delay, “where’s my order”) and pulls out an order number when it can.</li>
+            <li><b>Remember the important bits</b>: once it learns your `orderId` and what kind of problem you’re dealing with, it uses that to interpret what you say next.</li>
+            <li><b>Ask only what’s missing</b>: when something key is missing (like the order id or whether you’re dealing with a refund vs a delivery issue), it asks a focused follow-up.</li>
+            <li><b>Reply in a consistent way</b>: responses are deterministic (templates), but they change based on what the bot already knows from earlier turns.</li>
+          </ol>
+
+          <h2>Context Management Design</h2>
+          <div class="card">
+            <p><b>What the bot remembers</b></p>
+            <ul class="bullets">
+              <li><code>orderId</code>: grabbed from your message when you include it (e.g., `#104857`)</li>
+              <li><code>issue</code>: a simplified label for the main problem (like “lost package”, “refund”, or “login problem”)</li>
+              <li><code>stage</code>: what the bot is currently waiting for (order ID, delivery status, photos, and the final choice like refund/replacement)</li>
+              <li><code>lastIntent</code>: helps with follow-ups such as “also”, “what about that one?”, or “same order, different problem”</li>
+            </ul>
+          </div>
+
+          <h2>Sample Dialogues</h2>
+          <div class="card code">
+            <p class="muted">Demo 1 (Lost package)</p>
+            <pre><code>User: Hi, I’m waiting for my order.
+Assistant: Of course—what’s your order ID?
+User: It’s #104857.
+Assistant: Thanks. Does tracking show “delivered”, or is it still “in transit”?</code></pre>
+            <p class="muted">Demo 2 (Refund request)</p>
+            <pre><code>User: I want a refund for my order.
+Assistant: I can help with that. What’s the order ID, and what happened?
+User: #993311, the item arrived damaged.
+Assistant: I’m really sorry. Do you have photos of the damage? (That helps us move faster.)</code></pre>
+          </div>
+          <p class="fineprint">
+            Note: This is a front-end only demo; responses are generated with deterministic rules (no server calls).
+          </p>
+        </aside>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
+
